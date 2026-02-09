@@ -9,11 +9,24 @@ function CurrencyConverter() {
   const [result, setResult] = useState(null);
 
   const handleConvert = async () => {
-    const url = `https://api.exchangerate.host/convert?from=${fromCurrency}&to=${toCurrency}&amount=${amount}`;
+  try {
+    const url = `https://api.frankfurter.app/latest?amount=${amount}&from=${fromCurrency}&to=${toCurrency}`;
     const response = await fetch(url);
     const data = await response.json();
-    setResult(data.result);
-  };
+
+    console.log(data);
+
+    if (data && data.rates && data.rates[toCurrency]) {
+      setResult(data.rates[toCurrency]);
+    } else {
+      setResult(null);
+    }
+
+  } catch (error) {
+    console.error("Error en la conversión:", error);
+    setResult(null);
+  }
+};
 
   return (
     <Container maxWidth="sm" sx={{ marginTop: 8, padding: 4, borderRadius: 2, boxShadow: 3, backgroundColor: 'white' }}>
@@ -34,8 +47,7 @@ function CurrencyConverter() {
           <Select fullWidth value={fromCurrency} onChange={(e) => setFromCurrency(e.target.value)} sx={{ mt: 2 }}>
             <MenuItem value="USD">USD</MenuItem>
             <MenuItem value="EUR">EUR</MenuItem>
-            <MenuItem value="ARS">ARS</MenuItem>
-            <MenuItem value="BRL">BRL</MenuItem>
+
           </Select>
         </Grid>
 
